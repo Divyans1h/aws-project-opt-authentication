@@ -2,6 +2,10 @@
 
 This project demonstrates the deployment of an OTP Authentication application on AWS using EC2, VPC, RDS, Application Load Balancer, Amazon SES, IAM, and Nginx.
 
+project Architecture:
+![PROJECT-ARCHITECURE](images/project-architecture.png)
+![dfsdfs](images/FRONEDN+BACKEND.png)
+![COMPONETN AND WORKFLOW](images/componet+Workflow.png)
 ## Table of Contents
 
 1. [Create VPC](#1-create-vpc)
