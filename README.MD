@@ -658,6 +658,10 @@ Your backend EC2 instance can now access Amazon SES using its IAM role without s
 ---
 ![THIS IS HOW FINAL LOOK OF WEBSITE](images/FINALLOOK.png) 
 
+
+AFTER CREATING THE ACCOUNT 
+![IMAGE OF THE OTP VERIFICATION](images/otp.png)
+
 ## 14. Final Deployment Checklist
 
 - [ ] VPC created successfully.
