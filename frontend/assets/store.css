@@ -791,3 +791,23 @@
             grid-template-columns: 1fr
         }
     }
+
+/* CloudCart authentication */
+.auth-trigger { background: var(--brand); color: #fff; border-radius: 9px; padding: 9px 13px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.auth-modal { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; padding: 18px; background: rgba(12,18,35,.58); }
+.auth-modal.open { display: grid; }
+.auth-panel { width: min(440px, 100%); max-height: 92vh; overflow: auto; background: #fff; border-radius: 18px; padding: 26px; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+.auth-panel h2 { margin: 4px 0 7px; font: 800 24px Manrope, sans-serif; }
+.auth-subtitle { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 0 0 18px; }
+.auth-close-row { display: flex; justify-content: flex-end; }
+.auth-field { display: block; margin: 12px 0; color: #475166; font-size: 12px; font-weight: 700; }
+.auth-field input { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; outline: none; font: 14px 'DM Sans', sans-serif; }
+.auth-field input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(99,91,255,.1); }
+.auth-submit { width: 100%; justify-content: center; margin-top: 10px; }
+.auth-switch { text-align: center; color: var(--muted); font-size: 13px; margin: 17px 0 0; }
+.auth-link { background: none; color: var(--brand); font-weight: 700; padding: 0; }
+.auth-message { min-height: 18px; margin: 10px 0 0; font-size: 13px; line-height: 1.4; }
+.auth-message.error { color: #c03952; }
+.auth-message.success { color: #16834a; }
+.auth-user { color: var(--muted); font-size: 12px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media(max-width:620px) { .auth-panel { padding: 20px; } .auth-trigger { padding: 8px 10px; } .auth-user { display: none; } }
