@@ -33,4 +33,156 @@ function toast(text){let t=el('toast');t.textContent=text;t.classList.add('show'
 function showProduct(id){let p=getProduct(id);if(!p)return;el('modalContent').innerHTML=`<img src="${p.image}" alt="${p.name}"><div class="modal-content"><button class="close-modal" onclick="closeModal()">×</button><div class="rating">★★★★★ <span>${p.rating}</span></div><h2>${p.name}</h2><div class="price-row"><strong class="price">${p.price}</strong><span class="old-price">${p.old}</span></div><p>${p.desc}. Thoughtfully selected for everyday use. Check product details and add it to your cart.</p><button class="primary" onclick="addCart('${p.id}');closeModal()">Add to cart</button></div>`;el('productModal').classList.add('open')}
 function closeModal(){el('productModal').classList.remove('open')}
 function init(){renderHome();renderProducts();renderCart();updateCartCount();if(el('searchInput'))el('searchInput').addEventListener('input',()=>{renderProducts();if(el('homeProducts')){let search=el('searchInput').value.toLowerCase();el('homeProducts').innerHTML=productCards(allProducts().filter(p=>(p.name+' '+p.desc).toLowerCase().includes(search)).slice(0,8))}});if(el('sortSelect'))el('sortSelect').addEventListener('change',()=>{let products=allProducts();if(activeCategory!=='all')products=products.filter(p=>p.cat===activeCategory);if(el('productGrid')){if(el('sortSelect').value==='low')products.sort((a,b)=>parseInt(a.price.replace(/\D/g,''))-parseInt(b.price.replace(/\D/g,'')));if(el('sortSelect').value==='high')products.sort((a,b)=>parseInt(b.price.replace(/\D/g,''))-parseInt(a.price.replace(/\D/g,'')));el('productGrid').innerHTML=productCards(products)}})}
+
+// ---------------- CloudCart email OTP authentication ----------------
+const AUTH_API = '/api';
+let pendingOtpEmail = '';
+let authUser = null;
+
+function authMarkup() {
+  const actions = document.querySelector('.header-actions');
+  if (actions && !document.getElementById('authTrigger')) {
+    const button = document.createElement('button');
+    button.id = 'authTrigger';
+    button.className = 'auth-trigger';
+    button.type = 'button';
+    button.textContent = 'Sign in';
+    button.addEventListener('click', () => openAuth(authUser ? 'account' : 'login'));
+    actions.prepend(button);
+  }
+  if (!document.getElementById('authModal')) {
+    const modal = document.createElement('div');
+    modal.id = 'authModal';
+    modal.className = 'auth-modal';
+    modal.innerHTML = '<section class="auth-panel" role="dialog" aria-modal="true" aria-labelledby="authTitle"><div class="auth-close-row"><button class="close-modal" type="button" aria-label="Close" id="authClose">×</button></div><div id="authContent"></div></section>';
+    modal.addEventListener('click', e => { if (e.target === modal) closeAuth(); });
+    document.body.appendChild(modal);
+    document.getElementById('authClose').addEventListener('click', closeAuth);
+  }
+  refreshAuthButton();
+  checkCurrentUser();
+}
+
+function openAuth(view='login') {
+  const modal = document.getElementById('authModal');
+  if (!modal) return;
+  modal.classList.add('open');
+  renderAuth(view);
+}
+
+function closeAuth() {
+  document.getElementById('authModal')?.classList.remove('open');
+}
+
+function authMessage(message='', type='') {
+  const box = document.getElementById('authMessage');
+  if (box) { box.textContent = message; box.className = `auth-message ${type}`; }
+}
+
+function renderAuth(view) {
+  const content = document.getElementById('authContent');
+  if (!content) return;
+  if (view === 'register') {
+    content.innerHTML = `<h2 id="authTitle">Create your account</h2><p class="auth-subtitle">Register with CloudCart. We will email you a one-time password to verify your email.</p><form id="registerForm"><label class="auth-field">Full name<input name="full_name" autocomplete="name" required></label><label class="auth-field">Username<input name="username" autocomplete="username" required></label><label class="auth-field">Email address<input name="email" type="email" autocomplete="email" required></label><label class="auth-field">Password<input name="password" type="password" minlength="8" autocomplete="new-password" required></label><button class="primary auth-submit" type="submit">Create account and send OTP</button></form><p id="authMessage" class="auth-message" role="status"></p><p class="auth-switch">Already registered? <button class="auth-link" id="showLogin" type="button">Sign in</button></p>`;
+    document.getElementById('registerForm').addEventListener('submit', submitRegistration);
+    document.getElementById('showLogin').addEventListener('click', () => renderAuth('login'));
+  } else if (view === 'otp') {
+    content.innerHTML = `<h2 id="authTitle">Verify your email</h2><p class="auth-subtitle">Enter the 6-digit code sent to <strong>${escapeHtml(pendingOtpEmail)}</strong>. The code expires in 5 minutes.</p><form id="otpForm"><label class="auth-field">6-digit OTP<input name="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button class="primary auth-submit" type="submit">Verify OTP</button></form><p id="authMessage" class="auth-message" role="status"></p><p class="auth-switch"><button class="auth-link" id="backToLogin" type="button">Back to sign in</button></p>`;
+    document.getElementById('otpForm').addEventListener('submit', submitOtp);
+    document.getElementById('backToLogin').addEventListener('click', () => renderAuth('login'));
+  } else if (view === 'account') {
+    content.innerHTML = `<h2 id="authTitle">Your account</h2><p class="auth-subtitle">Signed in as <strong>${escapeHtml(authUser?.full_name || authUser?.email || '')}</strong></p><p class="auth-subtitle">Email: ${escapeHtml(authUser?.email || '')}</p><button class="primary auth-submit" id="logoutButton" type="button">Sign out</button><p id="authMessage" class="auth-message" role="status"></p>`;
+    document.getElementById('logoutButton').addEventListener('click', logoutUser);
+  } else {
+    content.innerHTML = `<h2 id="authTitle">Welcome back</h2><p class="auth-subtitle">Sign in to your CloudCart account.</p><form id="loginForm"><label class="auth-field">Email address<input name="email" type="email" autocomplete="email" required></label><label class="auth-field">Password<input name="password" type="password" autocomplete="current-password" required></label><button class="primary auth-submit" type="submit">Sign in</button></form><p id="authMessage" class="auth-message" role="status"></p><p class="auth-switch">New to CloudCart? <button class="auth-link" id="showRegister" type="button">Create an account</button></p>`;
+    document.getElementById('loginForm').addEventListener('submit', submitLogin);
+    document.getElementById('showRegister').addEventListener('click', () => renderAuth('register'));
+  }
+}
+
+function escapeHtml(value) {
+  return String(value || '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+
+async function authRequest(path, payload, method='POST') {
+  const response = await fetch(`${AUTH_API}${path}`, {
+    method,
+    credentials: 'same-origin',
+    headers: payload ? {'Content-Type':'application/json'} : {},
+    body: payload ? JSON.stringify(payload) : undefined
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || result.message || `Request failed (${response.status})`);
+  return result;
+}
+
+async function submitRegistration(event) {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const payload = Object.fromEntries(form.entries());
+  const button = event.currentTarget.querySelector('button[type="submit"]');
+  button.disabled = true; button.textContent = 'Sending OTP...';
+  try {
+    const result = await authRequest('/register', payload);
+    pendingOtpEmail = payload.email.trim().toLowerCase();
+    renderAuth('otp');
+    authMessage(result.message || 'OTP sent. Check your email.', 'success');
+  } catch (error) { authMessage(error.message, 'error'); }
+  finally { if (button.isConnected) { button.disabled = false; button.textContent = 'Create account and send OTP'; } }
+}
+
+async function submitOtp(event) {
+  event.preventDefault();
+  const otp = new FormData(event.currentTarget).get('otp').trim();
+  const button = event.currentTarget.querySelector('button[type="submit"]');
+  button.disabled = true; button.textContent = 'Verifying...';
+  try {
+    const result = await authRequest('/verify-otp', {email: pendingOtpEmail, otp});
+    renderAuth('login');
+    authMessage(result.message || 'Email verified. Please sign in.', 'success');
+  } catch (error) { authMessage(error.message, 'error'); }
+  finally { if (button.isConnected) { button.disabled = false; button.textContent = 'Verify OTP'; } }
+}
+
+async function submitLogin(event) {
+  event.preventDefault();
+  const payload = Object.fromEntries(new FormData(event.currentTarget).entries());
+  const button = event.currentTarget.querySelector('button[type="submit"]');
+  button.disabled = true; button.textContent = 'Signing in...';
+  try {
+    const result = await authRequest('/login', payload);
+    authUser = result.user;
+    refreshAuthButton();
+    renderAuth('account');
+    toast('Welcome to CloudCart');
+  } catch (error) { authMessage(error.message, 'error'); }
+  finally { if (button.isConnected) { button.disabled = false; button.textContent = 'Sign in'; } }
+}
+
+async function checkCurrentUser() {
+  try {
+    const result = await authRequest('/me', null, 'GET');
+    authUser = result.user || null;
+  } catch (_) { authUser = null; }
+  refreshAuthButton();
+}
+
+function refreshAuthButton() {
+  const button = document.getElementById('authTrigger');
+  if (button) button.textContent = authUser ? 'My account' : 'Sign in';
+}
+
+async function logoutUser() {
+  try {
+    await authRequest('/logout', {});
+    authUser = null;
+    refreshAuthButton();
+    closeAuth();
+    toast('You have signed out');
+  } catch (error) { authMessage(error.message, 'error'); }
+}
+
+
+authMarkup();
+window.openAuth=openAuth;
 window.addCart=addCart;window.toggleLike=toggleLike;window.changeQty=changeQty;window.removeCart=removeCart;window.openCart=openCart;window.closeCart=closeCart;window.showProduct=showProduct;window.closeModal=closeModal;window.checkout=()=>toast('Checkout flow will connect to your Flask backend soon');init();
