@@ -64,8 +64,8 @@ Create the following resources:
 Create two EC2 instances using the same configuration.
 
 ### Frontend Server
-[EC2-FRONTEND](images/Screenshot 2026-12-03 at 11.32.32 AM.png)
-[EC2-CONGIGURATION](images/Screenshot 2026-12-03 at 11.33.12 AM.png)
+[EC2-FRONTEND](images/ec2-fronted.png)
+[EC2-CONGIGURATION](images/ec2-config.png)
 | Configuration | Value |
 |---|---|
 | Instance Name | `frontend` |
@@ -77,7 +77,7 @@ Create two EC2 instances using the same configuration.
 | Security Group | `launch-wizard-1` |
 
 ### Backend Server
-[EC2-CONGIGURATION](images/Screenshot 2026-12-03 at 11.33.12 AM.png)
+[EC2-CONGIGURATION](images/ec2-config.png)
 | Configuration | Value |
 |---|---|
 | Instance Name | `backend` |
@@ -139,9 +139,9 @@ You should now be logged in to the Bastion Host.
 ---
 
 ## 4. Create RDS Database
-[CREATE RDS](images/Screenshot 2026-12-03 at 12.08.59 PM.png)
+[CREATE RDS](images/create-rds.png)
 Navigate to AWS Console → Amazon RDS → Create Database.
-[RDS-CONGIGURATION](images/Screenshot 2026-12-03 at 12.09.11 PM.png)
+[RDS-CONGIGURATION](images/rds-config.png)
 Configure the database:
 
 | Configuration | Value |
@@ -416,7 +416,7 @@ This allows the frontend to send API requests through the Nginx reverse proxy.
 ---
 
 ## 9. Configure Nginx Reverse Proxy
-[PROXY](<images/Screenshot 2026-12-03 at 2.29.52 PM.png>)
+[REVERSE-PROXY](<images/reverse-proxy.png)
 Create a reverse proxy configuration file:
 
 ```bash
@@ -590,7 +590,7 @@ Your email identity should now be verified.
 The backend EC2 instance needs permission to send emails through Amazon SES.
 
 ### Step 1: Create IAM Policy
-[JOSN-POLICY](<images/Screenshot 2026-12-03 at 3.40.17 PM.png>))
+[JOSN-POLICY](<images/policy-SES.png)
 1. Open AWS Management Console.
 2. Search for IAM.
 3. Navigate to Policies.
@@ -623,7 +623,7 @@ SES-Email-Sending-Policy
 9. Create the policy.
 
 ### Step 2: Create IAM Role
-[SES-ROLE](images/Screenshot 2026-12-03 at 3.40.43 PM.png)
+[SES-ROLE](images/SES-role.png)
 1. Navigate to IAM → Roles.
 2. Click Create Role.
 3. Select AWS Service.
@@ -652,8 +652,8 @@ Your backend EC2 instance can now access Amazon SES using its IAM role without s
 **Note:** If your SES account is in the sandbox, you can generally send emails only to verified recipient addresses. Request production access when your application is ready.
 
 ---
-THIS IS HOW FINAL LOOK OF WEBSITE 
-(<images/Screenshot 2026-12-03 at 2.14.09 PM.png>)
+![THIS IS HOW FINAL LOOK OF WEBSITE](images/FINALLOOK.png) 
+
 ## 14. Final Deployment Checklist
 
 - [ ] VPC created successfully.
